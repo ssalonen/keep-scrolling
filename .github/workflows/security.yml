@@ -9,6 +9,11 @@ on:
     - cron: "0 8 * * 1"   # every Monday 08:00 UTC
   workflow_dispatch:
 
+# Only supersede stale PR work. Main can call the release workflow.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
   security-events: write   # needed to upload SARIF to the GitHub Security tab
